@@ -1,6 +1,6 @@
 import type { Lang } from './save';
 
-// The six pizza cities: each one has its own toppings, drink, pizzeria colors and background.
+// The pizza cities: each one has its own toppings, drink, pizzeria colors and background.
 
 export type ToppingShape = 'disc' | 'leaf' | 'chunk' | 'dot';
 export interface Topping { shape: ToppingShape; color: number }
@@ -28,6 +28,11 @@ const TYO_T: [Topping, Topping] = [{ shape: 'dot', color: 0xf5c518 }, { shape: '
 const IST_T: [Topping, Topping] = [{ shape: 'disc', color: 0x8e2a1e }, { shape: 'leaf', color: 0x6cb33a }];
 const BOM_T: [Topping, Topping] = [{ shape: 'chunk', color: 0xf3ead8 }, { shape: 'leaf', color: 0xc8281e }];
 const RIO_T: [Topping, Topping] = [{ shape: 'chunk', color: 0xf0b8b0 }, { shape: 'dot', color: 0x3a3a2a }];
+const MRK_T: [Topping, Topping] = [{ shape: 'disc', color: 0xa8481e }, { shape: 'dot', color: 0x3a7a2a }];
+const SEL_T: [Topping, Topping] = [{ shape: 'chunk', color: 0xc8602a }, { shape: 'leaf', color: 0x6cb33a }];
+const CAI_T: [Topping, Topping] = [{ shape: 'dot', color: 0x2a2a1a }, { shape: 'chunk', color: 0xf3ead8 }];
+const LIM_T: [Topping, Topping] = [{ shape: 'chunk', color: 0xe8a020 }, { shape: 'disc', color: 0xc8202a }];
+const SYD_T: [Topping, Topping] = [{ shape: 'disc', color: 0x8a4a2a }, { shape: 'chunk', color: 0xf5c518 }];
 
 export const CITIES: City[] = [
   {
@@ -65,6 +70,36 @@ export const CITIES: City[] = [
     name: { en: 'Rio de Janeiro', fr: 'Rio de Janeiro', es: 'Río de Janeiro', ar: 'ريو دي جانيرو' },
     toppings: RIO_T, sauces: chips(...RIO_T), sauceColor: 0xc8281e, drinkColor: 0x9ad03a,
     cart: { body: 0x1fa58a, trim: 0xf2b134, awning: [0x22a04a, 0xf7d23a], machine: 0x1e63c9 }, sky: 0x7ac8e8,
+  },
+  {
+    id: 'mrk', flag: '🕌', bg: 'img/mrk.jpg', dish: '🍕', drink: '🍵',
+    name: { en: 'Marrakech', fr: 'Marrakech', es: 'Marrakech', ar: 'مراكش' },
+    toppings: MRK_T, sauces: chips(...MRK_T), sauceColor: 0xc8281e, drinkColor: 0x6cb33a,
+    cart: { body: 0xc4552b, trim: 0xe8c04a, awning: [0x1f7a5a, 0xf4ecdc], machine: 0x2a6aa8 }, sky: 0xf2a070,
+  },
+  {
+    id: 'sel', flag: '🏙️', bg: 'img/sel.jpg', dish: '🍕', drink: '🧋',
+    name: { en: 'Seoul', fr: 'Séoul', es: 'Seúl', ar: 'سيول' },
+    toppings: SEL_T, sauces: chips(...SEL_T), sauceColor: 0xb8281e, drinkColor: 0xd9b48a,
+    cart: { body: 0x2a3a8a, trim: 0xe8e0f0, awning: [0xe8447a, 0xffffff], machine: 0x1fa58a }, sky: 0x8a9ad8,
+  },
+  {
+    id: 'cai', flag: '🔺', bg: 'img/cai.jpg', dish: '🍕', drink: '🍹',
+    name: { en: 'Cairo', fr: 'Le Caire', es: 'El Cairo', ar: 'القاهرة' },
+    toppings: CAI_T, sauces: chips(...CAI_T), sauceColor: 0xc8281e, drinkColor: 0xa8203a,
+    cart: { body: 0xd4a017, trim: 0x2a6aa8, awning: [0x2a6aa8, 0xf4ecdc], machine: 0xc8302a }, sky: 0xf6b970,
+  },
+  {
+    id: 'lim', flag: '⛰️', bg: 'img/lim.jpg', dish: '🍕', drink: '🥤',
+    name: { en: 'Lima', fr: 'Lima', es: 'Lima', ar: 'ليما' },
+    toppings: LIM_T, sauces: chips(...LIM_T), sauceColor: 0xc8281e, drinkColor: 0x5a1a4a,
+    cart: { body: 0xc8202a, trim: 0xf4ecdc, awning: [0xc8202a, 0xffffff], machine: 0x2a8a5a }, sky: 0xe8a0b0,
+  },
+  {
+    id: 'syd', flag: '🦘', bg: 'img/syd.jpg', dish: '🍕', drink: '🥤',
+    name: { en: 'Sydney', fr: 'Sydney', es: 'Sídney', ar: 'سيدني' },
+    toppings: SYD_T, sauces: chips(...SYD_T), sauceColor: 0xc8281e, drinkColor: 0xf6a22a,
+    cart: { body: 0x1e63c9, trim: 0xf4ecdc, awning: [0x1e63c9, 0xf6d23a], machine: 0xe84a2a }, sky: 0x8ac8e8,
   },
 ];
 

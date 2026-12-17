@@ -24,6 +24,8 @@ const T = {
     timeUp: "Time's up!", earned: 'Earned', served: 'Served', lost: 'Left angry', failed: 'Goal not reached',
     tapStart: 'Tap to start',
     perfect: 'Perfect!', combo: 'Combo',
+    rushHour: 'Rush hour!', m_vip: 'VIP customers pay double, but they wait less', m_rush: 'Rush hour at the end: customers come faster', m_heat: 'Hot grill: food cooks and burns faster',
+    extend: 'Keep playing: +20 s',
   },
   fr: {
     t_dough: 'Touchez la pâte pour commencer une pizza',
@@ -46,6 +48,8 @@ const T = {
     timeUp: 'Temps écoulé !', earned: 'Gagné', served: 'Servis', lost: 'Partis fâchés', failed: 'Objectif non atteint',
     tapStart: 'Touchez pour commencer',
     perfect: 'Parfait !', combo: 'Combo',
+    rushHour: 'Coup de feu !', m_vip: 'Les clients VIP paient double mais attendent moins', m_rush: 'Coup de feu à la fin : les clients arrivent plus vite', m_heat: 'Grill brûlant : la cuisson va plus vite, et ça brûle plus vite',
+    extend: 'Continuer : +20 s',
   },
   es: {
     t_dough: 'Toca la masa para empezar una pizza',
@@ -68,6 +72,8 @@ const T = {
     timeUp: '¡Se acabó el tiempo!', earned: 'Ganado', served: 'Servidos', lost: 'Se fueron enojados', failed: 'Meta no alcanzada',
     tapStart: 'Toca para empezar',
     perfect: '¡Perfecto!', combo: 'Combo',
+    rushHour: '¡Hora punta!', m_vip: 'Los clientes VIP pagan el doble, pero esperan menos', m_rush: 'Hora punta al final: los clientes llegan más rápido', m_heat: 'Parrilla caliente: la comida se cocina y se quema más rápido',
+    extend: 'Seguir jugando: +20 s',
   },
   ar: {
     t_dough: 'المس العجين لتبدأ بيتزا',
@@ -90,6 +96,8 @@ const T = {
     timeUp: 'انتهى الوقت!', earned: 'الأرباح', served: 'زبائن مخدومون', lost: 'غادروا غاضبين', failed: 'لم تصل إلى الهدف',
     tapStart: 'المس للبدء',
     perfect: 'ممتاز!', combo: 'كومبو',
+    rushHour: 'وقت الذروة!', m_vip: 'زبائن VIP يدفعون الضعف لكنهم ينتظرون أقل', m_rush: 'وقت الذروة في النهاية: الزبائن يصلون أسرع', m_heat: 'شواية ساخنة: الأكل يطبخ ويحترق أسرع',
+    extend: 'تابع اللعب: +20 ثانية',
   },
 } as const;
 

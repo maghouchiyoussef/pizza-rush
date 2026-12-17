@@ -1,13 +1,13 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { buzz, click, coin, ding, fanfare, initAudio, meow, pop, setAudioEnabled, setMusic, setSizzle, squirt } from './audio';
-import { initAds, maybeInterstitial, privacyOptionsRequired, rewardedReady, showPrivacyOptions, showRewarded } from './ads';
+import { initAds, maybeInterstitial, privacyOptionsRequired, rewardedReady, setBanner, showPrivacyOptions, showRewarded } from './ads';
 import { Cat } from './cat';
 import { CITIES, cityOf, type City } from './cities';
 import { Customers } from './customers';
 import { applyLang, LANGS, t, type Key } from './i18n';
 import { BURN_AT, COOK_AT, Kitchen, type TapResult } from './kitchen';
-import { LEVELS, PER_CITY, starsFor, type LevelDef } from './levels';
+import { LEVELS, OPEN_AT, PER_CITY, RUSH_PART, starsFor, type LevelDef } from './levels';
 import { buy, claimDaily, effects, level as upLevel, UPGRADES } from './shop';
 import { hapticLight, hapticSuccess, minimize, nativeReady } from './native';
 import { loadSave, persist, save, type Lang } from './save';
@@ -29,6 +29,10 @@ let money = 0;
 let endTimer = 0;
 let tutorial = false;
 let lastEarned = 0;
+let rushShown = false;
+let banked = 0;       // coins of this run already added to the wallet (a +20 s extension must not count them twice)
+let extended = false; // the +20 s rewarded extension was used in this run
+const EXTRA_TIME = 20;
 
 // ---------- Assets ----------
 const loader = new GLTFLoader();
@@ -62,9 +66,17 @@ CUSTOMER_MODELS.forEach(([file, tall], i) => loader.load(`models/${file}`, gltf 
 const screens = ['title', 'world', 'levels', 'shop', 'hud', 'pause', 'results', 'settings'];
 function show(...ids: string[]) {
   for (const s of screens) $(s).classList.toggle('hidden', !ids.includes(s));
+  setBanner(ids.includes('world') || ids.includes('levels'));   // banner only on the menu screens
 }
 
-const unlockedIdx = (i: number) => i === 0 || (save.stars[LEVELS[i - 1].id] ?? 0) > 0;
+// A level opens when the one before it has a star. A new city opens with a star in level OPEN_AT of the
+// previous city, so the extra levels after it never block the way to the next city.
+const unlockedIdx = (i: number) => {
+  if (i === 0) return true;
+  const prev = LEVELS[i].n === 1 ? LEVELS[i - PER_CITY + OPEN_AT - 1] : LEVELS[i - 1];
+  return (save.stars[prev.id] ?? 0) > 0;
+};
+const TAG_ICON = { vip: '👑', rush: '⏱️', heat: '🔥' } as const;
 const cityStars = (id: string) => LEVELS.filter(l => l.city === id).reduce((n, l) => n + (save.stars[l.id] ?? 0), 0);
 let currentCity: City = CITIES[0];
 
@@ -95,6 +107,7 @@ function renderLevels() {
     const b = document.createElement('button');
     b.className = 'level-card' + (unlocked ? '' : ' locked');
     b.innerHTML = `<div class="num">${def.n}</div><div class="lstars">${'★'.repeat(stars)}<span>${'★'.repeat(3 - stars)}</span></div>`
+      + (unlocked && def.tags.length ? `<div class="ltags">${def.tags.map(g => TAG_ICON[g]).join('')}</div>` : '')
       + (unlocked ? '' : '<div class="lock">🔒</div>');
     if (unlocked) b.onclick = () => { click(); startLevel(def); };
     list.appendChild(b);
@@ -131,16 +144,32 @@ function startLevel(def: LevelDef) {
   currentCity = cityOf(def.city);
   useCity(currentCity);
   const fx = effects();
-  kitchen.cookSpeed = fx.cookSpeed;
+  kitchen.cookSpeed = fx.cookSpeed * def.heat;
   customers.fx = { patience: fx.patience, tips: fx.tips, bonus: fx.bonus };
   kitchen.reset(def.soda, currentCity);
   customers.reset();
+  customers.rush = false;
+  rushShown = false;
+  banked = 0;
+  extended = false;
   cat.reset(def.index >= 3);
   $('hud-level').textContent = `${currentCity.flag} ${currentCity.name[save.settings.lang]} · ${t('level')} ${def.n}`;
   $('hud-goal').textContent = String(def.target);
   updateHud();
   mode = 'play';
   show('hud');
+  mechanicTip(def);
+}
+
+/** The first time a new difficulty trick appears, explain it for a few seconds */
+function mechanicTip(def: LevelDef) {
+  if (tutorial) return;
+  const tag = def.tags.find(g => !save.seen[g]);
+  if (!tag) return;
+  save.seen[tag] = true;
+  persist();
+  hint(`m_${tag}` as Key);
+  setTimeout(() => { if (mode !== 'menu' && level?.id === def.id && !tutorial) hint(null); }, 5000);
 }
 
 function updateHud() {
@@ -160,7 +189,8 @@ function finish() {
   setSizzle(0);
   const stars = starsFor(level, money);
   if (stars > 0) fanfare(); else buzz();
-  save.coins += money;
+  save.coins += money - banked;
+  banked = money;
   save.stars[level.id] = Math.max(save.stars[level.id] ?? 0, stars);
   save.best[level.id] = Math.max(save.best[level.id] ?? 0, money);
   if (tutorial) save.tutorialDone = true;
@@ -172,6 +202,7 @@ function finish() {
   $('res-lost').textContent = String(customers.lost);
   lastEarned = money;
   $('res-double').classList.toggle('hidden', money <= 0 || !rewardedReady());
+  $('res-extend').classList.toggle('hidden', stars > 0 || extended || !rewardedReady());   // missed the goal: offer +20 s
   const idx = LEVELS.indexOf(level);
   $('res-next').classList.toggle('hidden', stars === 0 || idx >= LEVELS.length - 1);
   show('results');
@@ -301,6 +332,20 @@ on('res-double', async () => {
   $('res-money').textContent = String(lastEarned * 2);
   coin(1.2); hapticSuccess();
 });
+on('res-extend', async () => {
+  $('res-extend').classList.add('hidden');
+  setMusic(false);
+  const ok = await showRewarded();
+  setMusic(save.settings.music);
+  if (!ok || !level) return;
+  extended = true;      // once per run
+  timeLeft = EXTRA_TIME;
+  endTimer = 0;
+  mode = 'play';
+  show('hud');
+  updateHud();
+  coin(1.2); hapticSuccess();
+});
 on('set-privacy', () => showPrivacyOptions());
 on('settings-back', () => show('title'));
 on('daily-ok', () => { coin(1.3); $('daily').classList.add('hidden'); });
@@ -339,6 +384,13 @@ function frame() {
     timeLeft -= dt;
     kitchen.update(dt);
     cat.update(dt);
+    const rushNow = level.rush && timeLeft > 0 && timeLeft < level.duration * RUSH_PART;
+    customers.rush = rushNow;
+    if (rushNow && !rushShown) {
+      rushShown = true;
+      ding();
+      floatText(customers.headPos(1).add(new THREE.Vector3(0, 0.8, 0)), t('rushHour'), 'combo');
+    }
     customers.update(dt, level, timeLeft > 0, tutorial);
     setSizzle(kitchen.cookingCount);
     if (timeLeft <= 0) {
@@ -387,4 +439,4 @@ async function boot() {
 }
 boot();
 
-(window as any).__game = { stage, kitchen, customers, cat, startLevel, LEVELS, CITIES, save, applyLang, renderWorld, renderShop, show, get money() { return money; } };
+(window as any).__game = { stage, kitchen, customers, cat, startLevel, LEVELS, CITIES, save, applyLang, renderWorld, renderShop, show, get money() { return money; }, get timeLeft() { return timeLeft; }, set timeLeft(v: number) { timeLeft = v; }, get mode() { return mode; } };
